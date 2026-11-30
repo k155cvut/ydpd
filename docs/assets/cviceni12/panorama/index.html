@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panorama z 3D modelu</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <h1>Panorama z 3D modelu</h1>
+        <span class="podtitul">sférická panoramata pro virtuální prohlídku · YDPD</span>
+    </header>
+
+    <div class="rozlozeni">
+        <aside id="panel">
+            <section>
+                <h2><span class="cislo">1</span> Model</h2>
+                <label class="tlacitko soubor">
+                    Načíst model (.glb)
+                    <input type="file" id="soubor" accept=".glb,.gltf">
+                </label>
+                <button id="ukazka" class="vedlejsi">Ukázková scéna Frymburk</button>
+                <p class="pozn">Model lze do okna také přetáhnout myší. Vhodný je jeden soubor GLB
+                    (export z QGIS2threejs, SketchUpu, Blenderu).</p>
+                <label class="radek">Sever modelu
+                    <select id="sever">
+                        <option value="-z">osa −Z (glTF, výchozí)</option>
+                        <option value="+z">osa +Z</option>
+                        <option value="+x">osa +X</option>
+                        <option value="-x">osa −X</option>
+                    </select>
+                </label>
+                <p id="infoModel" class="pozn"></p>
+            </section>
+
+            <section>
+                <h2><span class="cislo">2</span> Stanoviště</h2>
+                <p class="pozn">Kliknutím do modelu přidáte stanoviště. Pohled otáčíte tažením myši, kolečkem přibližujete.</p>
+                <div class="dva">
+                    <label>Název <input type="text" id="nazev" value="stanoviste1"></label>
+                    <label>Výška oka [m] <input type="number" id="vyska" value="1.7" step="0.1" min="0"></label>
+                </div>
+                <ul id="seznam"></ul>
+            </section>
+
+            <section>
+                <h2><span class="cislo">3</span> Panorama</h2>
+                <div class="dva">
+                    <label>Rozlišení
+                        <select id="rozliseni">
+                            <option value="2048">2048 × 1024</option>
+                            <option value="4096" selected>4096 × 2048</option>
+                            <option value="8192">8192 × 4096</option>
+                        </select>
+                    </label>
+                    <label>Jas <input type="range" id="jas" min="0.5" max="1.8" step="0.05" value="1"></label>
+                </div>
+                <div class="dva">
+                    <label>Azimut slunce <input type="range" id="slunceAz" min="0" max="360" value="200"></label>
+                    <label>Výška slunce <input type="range" id="slunceVys" min="5" max="85" value="40"></label>
+                </div>
+                <label class="zatrz"><input type="checkbox" id="nahled" checked> stáhnout i náhled 400 × 200 (pro galerii)</label>
+                <button id="renderVse">Vyrenderovat všechna stanoviště</button>
+                <img id="vysledek" alt="Poslední vyrenderované panorama">
+            </section>
+
+            <section>
+                <h2><span class="cislo">4</span> Mapa a kód prohlídky</h2>
+                <label class="radek">Velikost mapy
+                    <select id="mapaVelikost">
+                        <option value="640">640 px</option>
+                        <option value="1024" selected>1024 px</option>
+                    </select>
+                </label>
+                <button id="mapa" class="vedlejsi">Stáhnout mapu (pohled shora)</button>
+                <p class="pozn">Kód stanovišť pro Photo Sphere Viewer (VirtualTourPlugin). Azimuty
+                    odkazů jsou spočítané ze souřadnic, polohy na mapě se doplní po stažení mapy.</p>
+                <textarea id="kod" readonly spellcheck="false"></textarea>
+                <button id="kopirovat" class="vedlejsi">Zkopírovat kód</button>
+            </section>
+        </aside>
+
+        <main id="scena">
+            <div id="kompas" title="Směr k severu"><div id="strelka">S</div></div>
+            <div id="hlaska"></div>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
