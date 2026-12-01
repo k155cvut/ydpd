@@ -1,0 +1,184 @@
+:root {
+    --zelena: #156570;
+    --oranzova: #f0ab00;
+    --pozadi: #f7f6f2;
+    --text: #1f2a2e;
+    --seda: #5b6b70;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Technika", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--pozadi);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: var(--zelena);
+    color: white;
+    padding: 10px 20px;
+    border-left: 8px solid var(--oranzova);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+}
+
+h1 { margin: 0; font-size: 1.3rem; }
+.podtitul { opacity: 0.8; font-size: 0.9rem; }
+
+.rozlozeni {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: 0;
+}
+
+#panel {
+    overflow-y: auto;
+    padding: 12px 16px 24px;
+    border-right: 1px solid #ddd;
+}
+
+section { margin-bottom: 18px; }
+
+h2 {
+    font-size: 1rem;
+    color: var(--zelena);
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cislo {
+    background: var(--zelena);
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.8rem;
+}
+
+label { font-size: 0.85rem; display: block; }
+.radek { margin: 8px 0; }
+.dva { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.zatrz { margin: 8px 0; }
+
+input[type=text], input[type=number], select, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 4px 6px;
+    border: 1px solid #c9c9c9;
+    border-radius: 4px;
+    background: white;
+}
+input[type=range] { width: 100%; }
+
+button, .tlacitko {
+    display: block;
+    width: 100%;
+    margin: 6px 0;
+    padding: 8px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: center;
+    color: white;
+    background: var(--zelena);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+button:hover, .tlacitko:hover { filter: brightness(1.15); }
+button.vedlejsi { background: white; color: var(--zelena); border: 1px solid var(--zelena); }
+button:disabled { opacity: 0.5; cursor: wait; }
+.soubor input { display: none; }
+
+.pozn { font-size: 0.8rem; color: var(--seda); margin: 6px 0; }
+
+#seznam { list-style: none; padding: 0; margin: 8px 0; }
+#seznam li {
+    background: white;
+    border: 1px solid #ddd;
+    border-left: 4px solid var(--oranzova);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+}
+#seznam .hlava { display: flex; justify-content: space-between; align-items: center; }
+#seznam .hlava b { font-size: 0.9rem; }
+#seznam .akce { display: flex; gap: 4px; }
+#seznam .akce button {
+    width: auto;
+    margin: 0;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+}
+#seznam .souradnice { color: var(--seda); font-family: Consolas, monospace; }
+
+#vysledek { width: 100%; margin-top: 6px; border-radius: 4px; display: none; }
+
+textarea {
+    height: 200px;
+    font-family: Consolas, monospace;
+    font-size: 0.75rem;
+    white-space: pre;
+}
+
+#scena { position: relative; min-width: 0; min-height: 0; }
+#scena canvas { display: block; }
+
+#kompas {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid var(--zelena);
+}
+#strelka {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    font-weight: bold;
+    color: var(--zelena);
+    font-size: 0.8rem;
+}
+#strelka::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    border: 7px solid transparent;
+    border-bottom: 18px solid var(--oranzova);
+}
+
+#hlaska {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: rgba(31, 42, 46, 0.85);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .rozlozeni { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+    #scena { grid-row: 1; }
+    #panel { grid-row: 2; border-right: none; }
+}
