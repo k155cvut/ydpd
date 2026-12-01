@@ -114,47 +114,6 @@ document.querySelectorAll(".popisek").forEach((prvek) => {   // všechny prvky s
 !!! tip "&nbsp;<span>Vývojářské nástroje prohlížeče (F12)</span>"
     Klávesou <kbd>F12</kbd> otevřeme vývojářské nástroje. V&nbsp;záložce **Elements** vidíme HTML a&nbsp;CSS každého prvku a&nbsp;můžeme styly zkoušet naživo, v&nbsp;záložce **Console** vidíme chyby skriptu a&nbsp;výpisy z `console.log()`. Když stránka „nefunguje“, díváme se nejdřív do konzole.
 
-### Opakování
-
-Vytvoříme soubor `opakovani.html` a&nbsp;vyzkoušíme si HTML, CSS i&nbsp;JS.
-
-1. Vytvořte stránku s&nbsp;nadpisem, odstavcem textu, obrázkem `assets/kostel_namesti.jpg` a&nbsp;tlačítkem.
-2. Pomocí CSS nastavte obrázku šířku 400 px a&nbsp;zaoblené rohy, tlačítku zelené pozadí a&nbsp;bílé písmo.
-3. Pomocí JavaScriptu po kliknutí na tlačítko obrázek skryjte, po dalším kliknutí znovu zobrazte.
-
-??? note "&nbsp;<span style="color:#448aff">Řešení opakování</span>"
-
-    ``` html
-    <!DOCTYPE html>
-    <html lang="cs">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Rozcvička</title>
-        <style>
-            img { width: 400px; border-radius: 12px; display: block; }
-            button { background: #156570; color: white; border: none; padding: 8px 16px; }
-        </style>
-    </head>
-    <body>
-        <h1>Kostel sv. Bartoloměje</h1>
-        <p>Kostel stojí na náměstí ve Frymburku.</p>
-        <img id="foto" src="assets/kostel_namesti.jpg" alt="Kostel z náměstí">
-        <button id="tlacitko">Skrýt obrázek</button>
-
-        <script>
-            const foto = document.querySelector("#foto");
-            const tlacitko = document.querySelector("#tlacitko");
-
-            tlacitko.addEventListener("click", () => {
-                foto.hidden = !foto.hidden;
-                tlacitko.textContent = foto.hidden ? "Zobrazit obrázek" : "Skrýt obrázek";
-            });
-        </script>
-    </body>
-    </html>
-    ```
-
 ## 3D na webu
 
 3D grafiku vykresluje v&nbsp;prohlížeči grafická karta přes rozhraní **WebGL** (podporují ho všechny současné prohlížeče), novější je **WebGPU**. Psát kód přímo pro WebGL je zdlouhavé a&nbsp;komplikované, proto používáme **knihovny**, které se postarají o&nbsp;scénu, kameru, světla, materiály i&nbsp;ovládání prohlížečky.
