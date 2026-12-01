@@ -5,9 +5,18 @@ title: Základy HTML a vizualizace na webu
 
 # Základy HTML a vizualizace na webu
 
+
+[podklady_cviceni11.zip](../assets/cviceni11/podklady_cviceni11.zip){ .md-button .md-button--primary }
+
+!!! warning "&nbsp;<span>Stránku spouštíme přes lokální server</span>"
+    Pokud otevřeme `index.html` dvojklikem (adresa začíná `file://`), prohlížeč z&nbsp;bezpečnostních důvodů **nenačte 3D model**. Stránku proto vždy otevřeme přes lokální server:
+
+    - ve VS Code pravým tlačítkem myši na `index.html` → **Open with Live Server** (stránka se otevře na adrese `http://127.0.0.1:5500` a&nbsp;po uložení souboru se sama obnoví),
+    - nebo v&nbsp;příkazové řádce ve složce projektu `python -m http.server` a&nbsp;v&nbsp;prohlížeči adresa `http://localhost:8000`.
+
 ## Struktura projektu
 
-Ve složce projektu (např. `kostel-web`) vytvoříme tři soubory a&nbsp;složku `assets`, do které rozbalíme podklady:
+Ve složce projektu (např. `kostel-web`) vytvoříme tři soubory a&nbsp;složku `assets`, do které rozbalíme obsah složky `assets` z&nbsp;podkladů:
 
 ```
 kostel-web/
@@ -113,7 +122,7 @@ Vytvoříme soubor `opakovani.html` a&nbsp;vyzkoušíme si HTML, CSS i&nbsp;JS.
 2. Pomocí CSS nastavte obrázku šířku 400 px a&nbsp;zaoblené rohy, tlačítku zelené pozadí a&nbsp;bílé písmo.
 3. Pomocí JavaScriptu po kliknutí na tlačítko obrázek skryjte, po dalším kliknutí znovu zobrazte.
 
-??? note "&nbsp;<span style="color:#448aff">Řešení oprakování</span>"
+??? note "&nbsp;<span style="color:#448aff">Řešení opakování</span>"
 
     ``` html
     <!DOCTYPE html>
@@ -150,7 +159,7 @@ Vytvoříme soubor `opakovani.html` a&nbsp;vyzkoušíme si HTML, CSS i&nbsp;JS.
 
 3D grafiku vykresluje v&nbsp;prohlížeči grafická karta přes rozhraní **WebGL** (podporují ho všechny současné prohlížeče), novější je **WebGPU**. Psát kód přímo pro WebGL je zdlouhavé a&nbsp;komplikované, proto používáme **knihovny**, které se postarají o&nbsp;scénu, kameru, světla, materiály i&nbsp;ovládání prohlížečky.
 
-Formátem 3D modelů pro web je **glTF** (`.gltf` + soubory, nebo jeden binární soubor `.glb`). Obsahuje geometrii, materiály (PBR), textury i&nbsp;animace a&nbsp;je navržený tak, aby se načítal rychle. Do glTF exportují z&nbsp;pravidla všechny 3D modelovací programy (SketchUp, Blender i&nbsp;Qgis2threejs).
+Formátem 3D modelů pro web je **glTF** (`.gltf` + soubory, nebo jeden binární soubor `.glb`). Obsahuje geometrii, materiály (PBR), textury i&nbsp;animace a&nbsp;je navržený tak, aby se načítal rychle. Do glTF exportují zpravidla všechny 3D modelovací programy (SketchUp, Blender i&nbsp;Qgis2threejs).
 
 ### Přehled knihoven
 
@@ -441,16 +450,16 @@ model-viewer {
 
 ### 4) Popisky v&nbsp;modelu
 
-Popisky (v&nbsp;model-vieweru **hotspoty**) jsou běžná tlačítka vložená **dovnitř** značky `<model-viewer>`. Atribut `slot` musí začínat `hotspot-` a `data-position` určuje polohu v&nbsp;souřadnicích modelu (v&nbsp;metrech, pořadí *x y z*, osa *y* míří nahoru).
+Popisky (v&nbsp;model-vieweru **hotspoty**) jsou běžná tlačítka vložená **dovnitř** značky `<model-viewer>`. Atribut `slot` musí začínat `hotspot-` a `data-position` určuje polohu v&nbsp;souřadnicích modelu (pořadí *x y z*, osa *y* míří nahoru). Hodnoty zapisujeme **s&nbsp;jednotkou** `m` – stejný zápis později použijeme i&nbsp;pro natočení kamery a&nbsp;bez jednotek by ho model-viewer nepřijal.
 
 ``` html
 <!-- Popisky (hotspoty): poloha v metrech v souřadnicích modelu -->
-<button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5">Věž</button>
-<button class="popisek" slot="hotspot-presbytar" data-position="11.9 16.8 9.6">Presbytář</button>
-<button class="popisek" slot="hotspot-lod" data-position="-9.7 19.5 -0.6">Loď</button>
+<button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m">Věž</button>
+<button class="popisek" slot="hotspot-presbytar" data-position="11.9m 16.8m 9.6m">Presbytář</button>
+<button class="popisek" slot="hotspot-lod" data-position="-9.7m 19.5m -0.6m">Loď</button>
 ```
 
-**Jak zjistit souřadnice bodu?** Vytvoříme `script.js`, připojíme ho na konec `<body>` a&nbsp;necháme si po kliknutí do modelu vypsat souřadnice do konzole (<kbd>F12</kbd> → Console). Vypsaný text pak zkopírujeme do atributu `data-position`.
+**Jak zjistit souřadnice bodu?** Vytvoříme `script.js`, připojíme ho na konec `<body>` a&nbsp;necháme si po kliknutí do modelu vypsat souřadnice do konzole (<kbd>F12</kbd> → Console). Vypsaný text (souřadnice zaokrouhlené na centimetry) pak zkopírujeme do atributu `data-position`.
 
 ``` js
 const model = document.querySelector("#kostel");
@@ -460,7 +469,8 @@ const model = document.querySelector("#kostel");
 model.addEventListener("click", (udalost) => {
     const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
     if (bod) {
-        console.log("data-position=\"" + bod.position.toString() + "\"");
+        const p = bod.position;
+        console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
     }
 });
 ```
@@ -521,9 +531,9 @@ Popisky dostanou bílé pozadí a&nbsp;tenký rámeček, aby byly na modelu vid�
                 camera-orbit="35deg 75deg auto">
 
                 <!-- Popisky (hotspoty): poloha v metrech v souřadnicích modelu -->
-                <button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5">Věž</button>
-                <button class="popisek" slot="hotspot-presbytar" data-position="11.9 16.8 9.6">Presbytář</button>
-                <button class="popisek" slot="hotspot-lod" data-position="-9.7 19.5 -0.6">Loď</button>
+                <button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m">Věž</button>
+                <button class="popisek" slot="hotspot-presbytar" data-position="11.9m 16.8m 9.6m">Presbytář</button>
+                <button class="popisek" slot="hotspot-lod" data-position="-9.7m 19.5m -0.6m">Loď</button>
             </model-viewer>
 
             <h2>Historie</h2>
@@ -579,7 +589,8 @@ Popisky dostanou bílé pozadí a&nbsp;tenký rámeček, aby byly na modelu vid�
         model.addEventListener("click", (udalost) => {
             const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
             if (bod) {
-                console.log("data-position=\"" + bod.position.toString() + "\"");
+                const p = bod.position;
+                console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
             }
         });
         ```
@@ -654,9 +665,9 @@ img {
                 camera-orbit="35deg 75deg auto">
 
                 <!-- Popisky (hotspoty): poloha v metrech v souřadnicích modelu -->
-                <button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5">Věž</button>
-                <button class="popisek" slot="hotspot-presbytar" data-position="11.9 16.8 9.6">Presbytář</button>
-                <button class="popisek" slot="hotspot-lod" data-position="-9.7 19.5 -0.6">Loď</button>
+                <button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m">Věž</button>
+                <button class="popisek" slot="hotspot-presbytar" data-position="11.9m 16.8m 9.6m">Presbytář</button>
+                <button class="popisek" slot="hotspot-lod" data-position="-9.7m 19.5m -0.6m">Loď</button>
             </model-viewer>
 
             <h2>Historie</h2>
@@ -733,7 +744,8 @@ img {
         model.addEventListener("click", (udalost) => {
             const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
             if (bod) {
-                console.log("data-position=\"" + bod.position.toString() + "\"");
+                const p = bod.position;
+                console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
             }
         });
         ```
@@ -750,7 +762,7 @@ Stránku oživíme třemi funkcemi:
 Popiskům doplníme atribut `data-info` s&nbsp;textem a&nbsp;pod model přidáme tlačítka a&nbsp;odstavec `#info`, do kterého se bude vypisovat text popisku:
 
 ``` html
-<button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5"
+<button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m"
         data-info="Věž byla přestavěna roku 1870. Je nejvyšším bodem kostela i celého náměstí.">Věž</button>
 ```
 
@@ -802,7 +814,8 @@ otaceni.addEventListener("click", () => {
 model.addEventListener("click", (udalost) => {
     const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
     if (bod) {
-        console.log("data-position=\"" + bod.position.toString() + "\"");
+        const p = bod.position;
+        console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
     }
 });
 ```
@@ -845,11 +858,11 @@ model.addEventListener("click", (udalost) => {
                 camera-orbit="35deg 75deg auto">
 
                 <!-- Popisky (hotspoty): poloha v metrech v souřadnicích modelu -->
-                <button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5"
+                <button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m"
                         data-info="Věž byla přestavěna roku 1870. Je nejvyšším bodem kostela i celého náměstí.">Věž</button>
-                <button class="popisek" slot="hotspot-presbytar" data-position="11.9 16.8 9.6"
+                <button class="popisek" slot="hotspot-presbytar" data-position="11.9m 16.8m 9.6m"
                         data-info="Presbytář je východní část kostela s hlavním oltářem.">Presbytář</button>
-                <button class="popisek" slot="hotspot-lod" data-position="-9.7 19.5 -0.6"
+                <button class="popisek" slot="hotspot-lod" data-position="-9.7m 19.5m -0.6m"
                         data-info="Loď je hlavní prostor kostela pro věřící.">Loď</button>
             </model-viewer>
 
@@ -963,7 +976,8 @@ model.addEventListener("click", (udalost) => {
         model.addEventListener("click", (udalost) => {
             const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
             if (bod) {
-                console.log("data-position=\"" + bod.position.toString() + "\"");
+                const p = bod.position;
+                console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
             }
         });
         ```
@@ -1024,11 +1038,11 @@ AR vyzkoušíme až po publikaci – mobil potřebuje stránku na adrese **https
                 ar-modes="webxr scene-viewer quick-look">
 
                 <!-- Popisky (hotspoty): poloha v metrech v souřadnicích modelu -->
-                <button class="popisek" slot="hotspot-vez" data-position="5.7 36.7 -4.5"
+                <button class="popisek" slot="hotspot-vez" data-position="5.7m 36.7m -4.5m"
                         data-info="Věž byla přestavěna roku 1870. Je nejvyšším bodem kostela i celého náměstí.">Věž</button>
-                <button class="popisek" slot="hotspot-presbytar" data-position="11.9 16.8 9.6"
+                <button class="popisek" slot="hotspot-presbytar" data-position="11.9m 16.8m 9.6m"
                         data-info="Presbytář je východní část kostela s hlavním oltářem.">Presbytář</button>
-                <button class="popisek" slot="hotspot-lod" data-position="-9.7 19.5 -0.6"
+                <button class="popisek" slot="hotspot-lod" data-position="-9.7m 19.5m -0.6m"
                         data-info="Loď je hlavní prostor kostela pro věřící.">Loď</button>
             </model-viewer>
 
@@ -1142,7 +1156,8 @@ AR vyzkoušíme až po publikaci – mobil potřebuje stránku na adrese **https
         model.addEventListener("click", (udalost) => {
             const bod = model.positionAndNormalFromPoint(udalost.clientX, udalost.clientY);
             if (bod) {
-                console.log("data-position=\"" + bod.position.toString() + "\"");
+                const p = bod.position;
+                console.log(`data-position="${p.x.toFixed(2)}m ${p.y.toFixed(2)}m ${p.z.toFixed(2)}m"`);
             }
         });
         ```
@@ -1160,7 +1175,7 @@ AR vyzkoušíme až po publikaci – mobil potřebuje stránku na adrese **https
 
 ## Bonus: stejný model v&nbsp;Three.js
 
-Pro srovnání vykreslíme stejný model knihovnou **Three.js**. Uvidíme, co všechno za nás model-viewer dělá: scénu, kameru, světla, ovládání i&nbsp;vykreslování musíme nastavit sami.
+Pro srovnání vykreslíme stejný model knihovnou **Three.js**. Uvidíme, co všechno za nás model-viewer dělá: scénu, kameru, světla, ovládání i&nbsp;vykreslování musíme nastavit sami. Kód uložíme do souboru `threejs.html` ve složce projektu (vedle `index.html`) a&nbsp;otevřeme ho opět přes Live Server.
 
 ``` html
 <!DOCTYPE html>
