@@ -406,39 +406,27 @@ Značky (*markers*) přidává plugin **MarkersPlugin**. Připojíme jeho styl a
 
 Každá značka má `id`, **polohu** v&nbsp;panoramatu (`yaw`, `pitch`), vzhled (zde `html` – vlastní kulatá ikona) a&nbsp;volitelně `tooltip` (text po najetí myší) a `content` (HTML obsah, který se po kliknutí otevře v&nbsp;bočním panelu).
 
+!!! tip "&nbsp;<span>Ve skriptu ukazujeme jen změny</span>"
+    Od tohoto kroku uvádíme u&nbsp;`script.js` jen to, co se mění. Vlastní značky a&nbsp;další úpravy, které si do skriptu přidáte, tak zůstanou zachované. Celý skript po každém kroku je v&nbsp;rozbalovacím bloku *Stav kódu* na konci kroku.
+
+Do `script.js` doplníme tyto změny, zbytek skriptu z&nbsp;kroku 2 zůstává:
+
+**1. Import pluginu** – pod řádek s&nbsp;importem `Viewer`:
+
 ``` js
-import { Viewer } from "@photo-sphere-viewer/core";
 import { MarkersPlugin } from "@photo-sphere-viewer/markers-plugin";
+```
 
-// Český popis tlačítek
-const cestina = {
-    zoom: "Přiblížení",
-    zoomOut: "Oddálit",
-    zoomIn: "Přiblížit",
-    moveUp: "Nahoru",
-    moveDown: "Dolů",
-    moveLeft: "Doleva",
-    moveRight: "Doprava",
-    description: "Popis",
-    download: "Stáhnout",
-    fullscreen: "Celá obrazovka",
-    loading: "Načítání…",
-    menu: "Nabídka",
-    close: "Zavřít",
-    twoFingers: "Posouvejte dvěma prsty",
-    ctrlZoom: "Přibližujte kolečkem se stisknutým Ctrl",
-    loadError: "Panorama se nepodařilo načíst",
-};
+**2. Tlačítka značek v&nbsp;liště** – v&nbsp;`new Viewer({ ... })` nahradíme řádky `navbar` a&nbsp;`lang`:
 
-const viewer = new Viewer({
-    container: "viewer",
-    panorama: "assets/p1_kostel.jpg",
-    caption: "Náměstí před kostelem sv. Bartoloměje",
-    defaultYaw: "0deg",
-    defaultPitch: "5deg",
-    defaultZoomLvl: 30,
+``` js
     navbar: ["zoom", "move", "markers", "markersList", "caption", "fullscreen"],
     lang: { ...cestina, markers: "Značky", markersList: "Seznam značek" },
+```
+
+**3. Značky** – za řádek `lang` (stále uvnitř `new Viewer({ ... })`) přidáme seznam pluginů. Vlastní značky přidáme jako další objekty do pole `markers`:
+
+``` js
     plugins: [
         // Značky (markery): poloha jako směr (yaw) a výška nad obzorem (pitch)
         [MarkersPlugin, {
@@ -464,8 +452,11 @@ const viewer = new Viewer({
             ],
         }],
     ],
-});
+```
 
+**4. Kliknutí na značku** – na konec skriptu:
+
+``` js
 // Po kliknutí na značku se otevře boční panel s obsahem "content"
 const markers = viewer.getPlugin(MarkersPlugin);
 markers.addEventListener("select-marker", ({ marker }) => {
@@ -658,7 +649,19 @@ Vzhled ikony nastavíme v `style.css`:
 
 ### 4) Virtuální prohlídka
 
-Panoramata propojíme pluginem **VirtualTourPlugin** (opět doplníme CSS a&nbsp;import mapu). Prohlídka se skládá ze **stanovišť** (*nodes*), každé má `id`, panorama, název a&nbsp;**odkazy** (*links*) na sousední stanoviště. Odkaz se v&nbsp;panoramatu zobrazí jako šipka ve směru `yaw`.
+Panoramata propojíme pluginem **VirtualTourPlugin**. Stejně jako v&nbsp;kroku 3 připojíme v&nbsp;`index.html` jeho styl a&nbsp;doplníme ho do import mapy:
+
+``` html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.css">
+```
+
+``` json
+"@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5.15.1/index.module.js"
+```
+
+Položky import mapy se oddělují čárkou – za řádek s&nbsp;`markers-plugin`, který už není poslední, proto čárku doplníme. Bez ní je import mapa neplatná a&nbsp;panorama se nenačte.
+
+Prohlídka se skládá ze **stanovišť** (*nodes*), každé má `id`, panorama, název a&nbsp;**odkazy** (*links*) na sousední stanoviště. Odkaz se v&nbsp;panoramatu zobrazí jako šipka ve směru `yaw`.
 
 Protože střed našich panoramat míří na sever, směr šipky je **azimut** k&nbsp;dalšímu stanovišti. Spočítáme ho ze souřadnic stanovišť:
 
@@ -672,31 +675,17 @@ Azimut z&nbsp;*kostela* do *parku*: `atan2(ΔE, ΔN) = atan2(25, 85) ≈ 16°`. 
 
 Značky teď patří ke konkrétnímu stanovišti, proto je přesuneme do vlastnosti `markers` stanoviště *kostel*. Panorama se už nezadává ve `Viewer`, ale ve stanovištích.
 
+Do `script.js` doplníme:
+
+**1. Import pluginu** – pod ostatní importy:
+
 ``` js
-import { Viewer } from "@photo-sphere-viewer/core";
-import { MarkersPlugin } from "@photo-sphere-viewer/markers-plugin";
 import { VirtualTourPlugin } from "@photo-sphere-viewer/virtual-tour-plugin";
+```
 
-// Český popis tlačítek
-const cestina = {
-    zoom: "Přiblížení",
-    zoomOut: "Oddálit",
-    zoomIn: "Přiblížit",
-    moveUp: "Nahoru",
-    moveDown: "Dolů",
-    moveLeft: "Doleva",
-    moveRight: "Doprava",
-    description: "Popis",
-    download: "Stáhnout",
-    fullscreen: "Celá obrazovka",
-    loading: "Načítání…",
-    menu: "Nabídka",
-    close: "Zavřít",
-    twoFingers: "Posouvejte dvěma prsty",
-    ctrlZoom: "Přibližujte kolečkem se stisknutým Ctrl",
-    loadError: "Panorama se nepodařilo načíst",
-};
+**2. Stanoviště** – před řádek `const viewer = new Viewer({` vložíme pole stanovišť. Z&nbsp;konfigurace `MarkersPlugin` **vyjmeme celé pole `markers`** (i&nbsp;se všemi vlastními značkami) a&nbsp;vložíme ho do stanoviště *kostel* místo komentáře:
 
+``` js
 // Stanoviště prohlídky. Směr šipky (yaw) je azimut k dalšímu stanovišti:
 // 0° = sever (střed našich panoramat), 90° = východ, 180° = jih, 270° = západ.
 const stanoviste = [
@@ -710,24 +699,7 @@ const stanoviste = [
             { nodeId: "breh", position: { yaw: "253deg", pitch: "0deg" } },
         ],
         markers: [
-            {
-                id: "kostel",
-                position: { yaw: "3deg", pitch: "7deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Kostel sv. Bartoloměje",
-                content: "<h2>Kostel sv. Bartoloměje</h2>" +
-                         "<p>Podle dostupných pramenů postaven roku 1277, v roce 1530 pozdně goticky přestavěn. " +
-                         "Věž byla přestavěna roku 1870, interiér je barokní.</p>" +
-                         "<img src=\"assets/kostel_letecky.jpg\" style=\"width:100%\">",
-            },
-            {
-                id: "vez",
-                position: { yaw: "7deg", pitch: "30deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Věž kostela – přestavěna roku 1870",
-            },
+            // sem vložíme značky z kroku 3
         ],
     },
     {
@@ -751,11 +723,11 @@ const stanoviste = [
         ],
     },
 ];
+```
 
-const viewer = new Viewer({
-    container: "viewer",
-    defaultPitch: "5deg",
-    defaultZoomLvl: 30,
+**3. Prohlížeč** – v&nbsp;`new Viewer({ ... })` smažeme řádky `panorama`, `caption` a&nbsp;`defaultYaw` (panorama a&nbsp;popisek má teď každé stanoviště), z&nbsp;lišty odebereme tlačítko `markers` a&nbsp;nahradíme řádky `navbar`, `lang` a&nbsp;celý blok `plugins` (pole `markers` jsme už přesunuli):
+
+``` js
     navbar: ["zoom", "move", "markersList", "caption", "fullscreen"],
     lang: { ...cestina, markersList: "Seznam značek" },
     plugins: [
@@ -768,8 +740,9 @@ const viewer = new Viewer({
             startNodeId: "kostel",
         }],
     ],
-});
 ```
+
+**4.** Výpis vybrané značky do konzole na konci skriptu (`const markers = …` a&nbsp;`markers.addEventListener(…)`) už nepotřebujeme a&nbsp;smažeme ho.
 
 <figure markdown>
 ![](../assets/cviceni12/krok4.png){ width="700" }
@@ -970,7 +943,17 @@ const viewer = new Viewer({
 
 ### 5) Mapa a&nbsp;kompas
 
-**MapPlugin** zobrazí v&nbsp;rohu mapu s&nbsp;aktuálním stanovištěm a&nbsp;výsečí směru pohledu, **CompassPlugin** kompas se světovými stranami a&nbsp;směry k&nbsp;dalším stanovištím. Oba pluginy opět doplníme do CSS a&nbsp;import mapy.
+**MapPlugin** zobrazí v&nbsp;rohu mapu s&nbsp;aktuálním stanovištěm a&nbsp;výsečí směru pohledu, **CompassPlugin** kompas se světovými stranami a&nbsp;směry k&nbsp;dalším stanovištím. Stejně jako v&nbsp;předchozích krocích připojíme v&nbsp;`index.html` styly obou pluginů a&nbsp;doplníme je do import mapy (za řádek s&nbsp;`virtual-tour-plugin` doplníme čárku):
+
+``` html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/map-plugin@5.15.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/compass-plugin@5.15.1/index.css">
+```
+
+``` json
+"@photo-sphere-viewer/map-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/map-plugin@5.15.1/index.module.js",
+"@photo-sphere-viewer/compass-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/compass-plugin@5.15.1/index.module.js"
+```
 
 Mapou je obrázek `assets/mapa.jpg` (výřez 320&nbsp;×&nbsp;320&nbsp;m, 0,5&nbsp;m/px, sever nahoře). Při použití s&nbsp;pluginem VirtualTourPlugin se cesta k&nbsp;mapě nezadává v&nbsp;pluginu MapPlugin, ale ve vlastnosti `map: { imageUrl: ... }` pluginu VirtualTourPlugin. Polohu stanoviště na mapě zadáme v&nbsp;**pixelech** od levého horního rohu do vlastnosti `map` stanoviště:
 
@@ -979,101 +962,34 @@ x = (E − Emin) / velikost_pixelu = (0 + 160) / 0,5 = 320
 y = (Nmax − N) / velikost_pixelu = (160 + 40) / 0,5 = 400
 ```
 
+Do `script.js` doplníme:
+
+**1. Import pluginů** – pod ostatní importy:
+
 ``` js
-import { Viewer } from "@photo-sphere-viewer/core";
-import { MarkersPlugin } from "@photo-sphere-viewer/markers-plugin";
-import { VirtualTourPlugin } from "@photo-sphere-viewer/virtual-tour-plugin";
 import { MapPlugin } from "@photo-sphere-viewer/map-plugin";
 import { CompassPlugin } from "@photo-sphere-viewer/compass-plugin";
+```
 
-// Český popis tlačítek
-const cestina = {
-    zoom: "Přiblížení",
-    zoomOut: "Oddálit",
-    zoomIn: "Přiblížit",
-    moveUp: "Nahoru",
-    moveDown: "Dolů",
-    moveLeft: "Doleva",
-    moveRight: "Doprava",
-    description: "Popis",
-    download: "Stáhnout",
-    fullscreen: "Celá obrazovka",
-    loading: "Načítání…",
-    menu: "Nabídka",
-    close: "Zavřít",
-    twoFingers: "Posouvejte dvěma prsty",
-    ctrlZoom: "Přibližujte kolečkem se stisknutým Ctrl",
-    loadError: "Panorama se nepodařilo načíst",
-};
+**2. Poloha na mapě** – do každého stanoviště přidáme řádek `map`, např. pod `name`:
 
+``` js
 // map: { x, y } = poloha stanoviště na obrázku mapy v pixelech (od levého horního rohu)
-// Stanoviště prohlídky. Směr šipky (yaw) je azimut k dalšímu stanovišti:
-// 0° = sever (střed našich panoramat), 90° = východ, 180° = jih, 270° = západ.
-const stanoviste = [
-    {
-        id: "kostel",
-        panorama: "assets/p1_kostel.jpg",
-        name: "Před kostelem",
-        map: { x: 320, y: 400 },
-        caption: "Náměstí před kostelem sv. Bartoloměje",
-        links: [
-            { nodeId: "park", position: { yaw: "16deg", pitch: "0deg" } },
-            { nodeId: "breh", position: { yaw: "253deg", pitch: "0deg" } },
-        ],
-        markers: [
-            {
-                id: "kostel",
-                position: { yaw: "3deg", pitch: "7deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Kostel sv. Bartoloměje",
-                content: "<h2>Kostel sv. Bartoloměje</h2>" +
-                         "<p>Podle dostupných pramenů postaven roku 1277, v roce 1530 pozdně goticky přestavěn. " +
-                         "Věž byla přestavěna roku 1870, interiér je barokní.</p>" +
-                         "<img src=\"assets/kostel_letecky.jpg\" style=\"width:100%\">",
-            },
-            {
-                id: "vez",
-                position: { yaw: "7deg", pitch: "30deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Věž kostela – přestavěna roku 1870",
-            },
-        ],
-    },
-    {
-        id: "park",
-        panorama: "assets/p2_park.jpg",
-        name: "Park s rybníčkem",
-        map: { x: 370, y: 230 },
-        caption: "Park na náměstí",
-        links: [
-            { nodeId: "kostel", position: { yaw: "196deg", pitch: "0deg" } },
-            { nodeId: "breh", position: { yaw: "217deg", pitch: "0deg" } },
-        ],
-    },
-    {
-        id: "breh",
-        panorama: "assets/p3_breh.jpg",
-        name: "Břeh Lipna",
-        map: { x: 220, y: 430 },
-        caption: "Pod kostelem na břehu Lipenské nádrže",
-        links: [
-            { nodeId: "kostel", position: { yaw: "73deg", pitch: "0deg" } },
-            { nodeId: "park", position: { yaw: "37deg", pitch: "0deg" } },
-        ],
-    },
-];
+        map: { x: 320, y: 400 },   // stanoviště kostel
+        map: { x: 370, y: 230 },   // stanoviště park
+        map: { x: 220, y: 430 },   // stanoviště breh
+```
 
-const viewer = new Viewer({
-    container: "viewer",
-    defaultPitch: "5deg",
-    defaultZoomLvl: 30,
-    navbar: ["zoom", "move", "markersList", "caption", "fullscreen"],
+**3. Prohlížeč** – v&nbsp;`new Viewer({ ... })` nahradíme řádek `lang` (české popisky mapy):
+
+``` js
     lang: { ...cestina, markersList: "Seznam značek", map: "Mapa", mapMaximize: "Zvětšit",
             mapMinimize: "Zmenšit", mapNorth: "Natočit k severu", mapReset: "Výchozí pohled" },
-    plugins: [
-        MarkersPlugin,
+```
+
+a&nbsp;do `plugins` přidáme za řádek `MarkersPlugin,` mapu a&nbsp;kompas:
+
+``` js
         // Mapa v rohu: obrázek mapy, aktuální stanoviště a výseč směru pohledu
         [MapPlugin, {
             size: "220px",
@@ -1085,16 +1001,13 @@ const viewer = new Viewer({
             size: "110px",
             position: "top right",
         }],
-        [VirtualTourPlugin, {
-            positionMode: "manual",
-            renderMode: "3d",
+```
+
+**4. Obrázek mapy** – do konfigurace `VirtualTourPlugin` přidáme např. pod `renderMode`:
+
+``` js
             // obrázek mapy pro MapPlugin (polohy stanovišť jsou v uzlech, vlastnost map)
             map: { imageUrl: "assets/mapa.jpg" },
-            nodes: stanoviste,
-            startNodeId: "kostel",
-        }],
-    ],
-});
 ```
 
 <figure markdown>
@@ -1323,119 +1236,56 @@ Na závěr přidáme:
 - **AutorotatePlugin** – po 5&nbsp;s nečinnosti se panorama začne pomalu otáčet (plugin nemá vlastní CSS),
 - plynulý **přechod** mezi stanovišti (`transitionOptions`).
 
+V&nbsp;`index.html` připojíme styl GalleryPluginu a&nbsp;oba pluginy doplníme do import mapy (za řádek s&nbsp;`compass-plugin` doplníme čárku):
+
+``` html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/gallery-plugin@5.15.1/index.css">
+```
+
+``` json
+"@photo-sphere-viewer/gallery-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/gallery-plugin@5.15.1/index.module.js",
+"@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+```
+
+Do `script.js` doplníme:
+
+**1. Import pluginů** – pod ostatní importy:
+
 ``` js
-import { Viewer } from "@photo-sphere-viewer/core";
-import { MarkersPlugin } from "@photo-sphere-viewer/markers-plugin";
-import { VirtualTourPlugin } from "@photo-sphere-viewer/virtual-tour-plugin";
-import { MapPlugin } from "@photo-sphere-viewer/map-plugin";
-import { CompassPlugin } from "@photo-sphere-viewer/compass-plugin";
 import { GalleryPlugin } from "@photo-sphere-viewer/gallery-plugin";
 import { AutorotatePlugin } from "@photo-sphere-viewer/autorotate-plugin";
+```
 
-// Český popis tlačítek
-const cestina = {
-    zoom: "Přiblížení",
-    zoomOut: "Oddálit",
-    zoomIn: "Přiblížit",
-    moveUp: "Nahoru",
-    moveDown: "Dolů",
-    moveLeft: "Doleva",
-    moveRight: "Doprava",
-    description: "Popis",
-    download: "Stáhnout",
-    fullscreen: "Celá obrazovka",
-    loading: "Načítání…",
-    menu: "Nabídka",
-    close: "Zavřít",
-    twoFingers: "Posouvejte dvěma prsty",
-    ctrlZoom: "Přibližujte kolečkem se stisknutým Ctrl",
-    loadError: "Panorama se nepodařilo načíst",
-};
+**2. Náhled a&nbsp;popis** – do každého stanoviště přidáme řádky `thumbnail` a&nbsp;`description`, např. pod `name`:
 
-// thumbnail = náhled do galerie, description = text do panelu „Popis“
-// Stanoviště prohlídky. Směr šipky (yaw) je azimut k dalšímu stanovišti:
-// 0° = sever (střed našich panoramat), 90° = východ, 180° = jih, 270° = západ.
-const stanoviste = [
-    {
-        id: "kostel",
-        panorama: "assets/p1_kostel.jpg",
-        name: "Před kostelem",
+``` js
+        // thumbnail = náhled do galerie, description = text do panelu „Popis“
+
+        // stanoviště kostel
         thumbnail: "assets/p1_kostel_nahled.jpg",
         description: "<p>Stanoviště na náměstí jižně od kostela. Panorama je vyrenderované z 3D modelu Frymburku.</p>",
-        map: { x: 320, y: 400 },
-        caption: "Náměstí před kostelem sv. Bartoloměje",
-        links: [
-            { nodeId: "park", position: { yaw: "16deg", pitch: "0deg" } },
-            { nodeId: "breh", position: { yaw: "253deg", pitch: "0deg" } },
-        ],
-        markers: [
-            {
-                id: "kostel",
-                position: { yaw: "3deg", pitch: "7deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Kostel sv. Bartoloměje",
-                content: "<h2>Kostel sv. Bartoloměje</h2>" +
-                         "<p>Podle dostupných pramenů postaven roku 1277, v roce 1530 pozdně goticky přestavěn. " +
-                         "Věž byla přestavěna roku 1870, interiér je barokní.</p>" +
-                         "<img src=\"assets/kostel_letecky.jpg\" style=\"width:100%\">",
-            },
-            {
-                id: "vez",
-                position: { yaw: "7deg", pitch: "30deg" },
-                html: "<span class=\"znacka\">i</span>",
-                anchor: "center center",
-                tooltip: "Věž kostela – přestavěna roku 1870",
-            },
-        ],
-    },
-    {
-        id: "park",
-        panorama: "assets/p2_park.jpg",
-        name: "Park s rybníčkem",
+
+        // stanoviště park
         thumbnail: "assets/p2_park_nahled.jpg",
         description: "<p>Park s rybníčkem severovýchodně od kostela.</p>",
-        map: { x: 370, y: 230 },
-        caption: "Park na náměstí",
-        links: [
-            { nodeId: "kostel", position: { yaw: "196deg", pitch: "0deg" } },
-            { nodeId: "breh", position: { yaw: "217deg", pitch: "0deg" } },
-        ],
-    },
-    {
-        id: "breh",
-        panorama: "assets/p3_breh.jpg",
-        name: "Břeh Lipna",
+
+        // stanoviště breh
         thumbnail: "assets/p3_breh_nahled.jpg",
         description: "<p>Břeh Lipenské nádrže pod kostelem. Nádrž byla dokončena roku 1959.</p>",
-        map: { x: 220, y: 430 },
-        caption: "Pod kostelem na břehu Lipenské nádrže",
-        links: [
-            { nodeId: "kostel", position: { yaw: "73deg", pitch: "0deg" } },
-            { nodeId: "park", position: { yaw: "37deg", pitch: "0deg" } },
-        ],
-    },
-];
+```
 
-const viewer = new Viewer({
-    container: "viewer",
-    defaultPitch: "5deg",
-    defaultZoomLvl: 30,
+**3. Prohlížeč** – v&nbsp;`new Viewer({ ... })` nahradíme řádky `navbar` a&nbsp;`lang` (nová tlačítka *Galerie*, *Popis* a&nbsp;*Automatické otáčení*):
+
+``` js
     navbar: ["autorotate", "zoom", "move", "gallery", "markersList", "description", "caption", "fullscreen"],
     lang: { ...cestina, markersList: "Seznam značek", gallery: "Galerie", autorotate: "Automatické otáčení", map: "Mapa",
             mapMaximize: "Zvětšit", mapMinimize: "Zmenšit", mapNorth: "Natočit k severu",
             mapReset: "Výchozí pohled" },
-    plugins: [
-        MarkersPlugin,
-        [MapPlugin, {
-            size: "220px",
-            position: "bottom left",
-            defaultZoom: 60,
-        }],
-        [CompassPlugin, {
-            size: "110px",
-            position: "top right",
-        }],
+```
+
+a&nbsp;do `plugins` přidáme za `CompassPlugin` galerii a&nbsp;automatické otáčení:
+
+``` js
         // Galerie: náhledy všech stanovišť ve spodní liště
         [GalleryPlugin, {
             thumbnailSize: { width: 160, height: 80 },
@@ -1446,18 +1296,13 @@ const viewer = new Viewer({
             autostartOnIdle: true,
             autorotateSpeed: "1rpm",
         }],
-        [VirtualTourPlugin, {
-            positionMode: "manual",
-            renderMode: "3d",
-            // obrázek mapy pro MapPlugin (polohy stanovišť jsou v uzlech, vlastnost map)
-            map: { imageUrl: "assets/mapa.jpg" },
-            nodes: stanoviste,
-            startNodeId: "kostel",
+```
+
+**4. Přechod mezi stanovišti** – do konfigurace `VirtualTourPlugin` přidáme za `startNodeId`:
+
+``` js
             // Plynulý přechod mezi stanovišti
             transitionOptions: { showLoader: true, speed: "20rpm", effect: "fade", rotation: true },
-        }],
-    ],
-});
 ```
 
 <figure markdown>
