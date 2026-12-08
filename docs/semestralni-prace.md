@@ -7,7 +7,7 @@ V&nbsp;semestrální práci **detailně vymodelujete vybranou budovu** ve Sketch
 
 ## 1. Výběr budovy
 
-- Budovu si vyberte **podle vlastního uvážení**. Ideálně jde o&nbsp;**historickou stavbu** - např. kostel, menší zámek nebo hrad.
+- Budovu si vyberte **podle vlastního uvážení**. Ideálně jde o&nbsp;**historickou stavbu** – např. kostel, menší zámek nebo hrad.
 - Zjistěte, jaké jsou k&nbsp;budově **podklady**: fotografie, mapy (katastrální mapa, historické mapy, ortofoto) a&nbsp;plány (půdorysy, řezy, pohledy).
 - Výběr **konzultujte s&nbsp;vyučujícím** – pošlete název a&nbsp;polohu budovy a&nbsp;seznam nalezených podkladů. S&nbsp;modelováním začněte až po schválení.
 
@@ -29,21 +29,24 @@ Budovu vymodelujte ve **SketchUpu** podle podkladů a&nbsp;dodržujte zásady z&
 
 ## 4. Webová aplikace
 
-- Vytvořte webovou stránku s&nbsp;**virtuální prohlídkou** modelu. JavaScriptovou knihovnu zvolte dle osobní preference – např. **model-viewer**, **Three.js**, **Babylon.js** nebo **Photo Sphere Viewer** (panoramata z&nbsp;vyrenderované scény).
 - Součástí webu bude:
     - **popis budovy** a&nbsp;její **historie**,
-    - **podklady k&nbsp;modelování** – použité fotografie, mapy a&nbsp;plány se zdroji.
+    - **podklady k&nbsp;modelování** – použité fotografie, mapy a&nbsp;plány se zdroji,
+    - zobrazení **3D modelu** budovy pomocí JavaScriptové knihovny podle vlastní volby – např. **model-viewer**, **Three.js**, **Babylon.js**,
+    - **virtuální prohlídka** vytvořená v&nbsp;knihovně Photo Sphere Viewer (panoramata z&nbsp;vyrenderované scény).
+        - Součástí virtuální prohlídky budou minimálně 3&nbsp;propojená panoramata s&nbsp;interaktivními tlačítky, která zobrazí doplňující informace (popis či dobové fotografie).
 - Web zveřejněte na **Netlify**, **GitHub Pages** nebo podobné platformě.
 
 ## Odevzdání
 
-Termín: __31.12.2026__{.outlined}.
+Termín: __31.&nbsp;12.&nbsp;2026__{.outlined}.
 
 Až bude práce hotová, pošlete e-mail na _frantisek.muzik@fsv.cvut.cz_{.outlined}. Do e-mailu uveďte:
 
 - **odkaz na zveřejněný web**,
 - **odkaz na zdrojové soubory** (repozitář nebo sdílená složka),
-- **model ve SketchUpu** (.skp) – jako přílohu nebo odkaz ke stažení.
+- **model ve SketchUpu** (.skp) – jako přílohu nebo odkaz ke stažení,
+- strukturovaný **pracovní postup** (rozsah cca 2–3&nbsp;odstavce) o&nbsp;zpracování semestrální práce, ve kterém uvedete všechny použité nástroje. Pokud jste použili **AI, uveďte, jakým způsobem a&nbsp;kde byla využita**.
 
 !!! note "&nbsp;<span style="color:#448aff">Užitečné odkazy</span>"
     - model-viewer: <https://modelviewer.dev/>

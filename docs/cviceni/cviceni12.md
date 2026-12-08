@@ -3,33 +3,27 @@ icon: custom/vc-numeric-12-box
 title: Pokročilejší vizualizace na webu
 ---
 
-# Virtuální prohlídky z&nbsp;panoramatických snímků
+## Ukázky aplikací
 
-Navážeme na minulé cvičení a&nbsp;vytvoříme **virtuální prohlídku** Frymburku složenou ze tří sférických panoramat. Prohlídka bude mít značky s&nbsp;informacemi, šipky pro přechod mezi stanovišti, mapu s&nbsp;polohou a&nbsp;směrem pohledu, kompas a&nbsp;galerii stanovišť. Použijeme knihovnu [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/) postavenou na Three.js.
+- Vlašimka – příběh a&nbsp;vizualizace železniční tratě: [Virtuální prohlídka](https://zeleznice.namapach.cz/map.php#virtual)
 
-## Co bude potřeba?
+- Vltava – Po stopách historie: [3D vizualizace](https://vltava.fsv.cvut.cz/nimap1/map.php#3dviz)
 
-- **Visual Studio Code** s&nbsp;rozšířením **Live Server** (stránku opět spouštíme přes lokální server, viz [minulé cvičení](cviceni11.md))
-- **podklady** – tři panoramata, jejich náhledy, mapa a&nbsp;obrázek kostela:
-
-[podklady_cviceni12.zip](../assets/cviceni12/podklady_cviceni12.zip){ .md-button .md-button--primary } [hotové kroky 1–6](../assets/cviceni12/prohlidka_kroky.zip){ .md-button }
-
+[podklady_cviceni12.zip](../assets/cviceni12/podklady_cviceni12.zip){ .md-button .md-button--primary }
 
 ## Sférická panoramata
 
-**Sférické panorama** zachycuje celé okolí stanoviště – 360° vodorovně a&nbsp;180° svisle. Nejčastěji se ukládá v&nbsp;**ekvidistantní válcové projekci** (*equirectangular*): obrázek má poměr stran **2 : 1**, vodorovná osa odpovídá směru (*yaw*, 0–360°) a&nbsp;svislá výšce nad obzorem (*pitch*, −90° až +90°).
+**Sférické panorama** zachycuje celé okolí stanoviště – 360° vodorovně a&nbsp;180° svisle. Nejčastěji se ukládá v&nbsp;**ekvidistantní válcové projekci** (*equirectangular*): obrázek má poměr stran **2&nbsp;:&nbsp;1**, vodorovná osa odpovídá směru (*yaw*, 0–360°) a&nbsp;svislá výšce nad obzorem (*pitch*, −90° až +90°).
 
 <figure markdown>
 ![](../assets/cviceni12/projekce.png){ width="800" }
-    <figcaption>Ekvidistantní projekce panoramatu: střed obrázku = yaw 0°, horní okraj = zenit, spodní = nadir</figcaption>
+    <figcaption>Zobrazení sférického snímku</figcaption>
 </figure>
 
 | Pojem | Význam |
 |---|---|
 | **yaw** | vodorovný směr pohledu (azimut), v&nbsp;Photo Sphere Viewer 0 = střed panoramatu, kladně doprava |
 | **pitch** | svislý úhel nad (+) nebo pod (−) obzorem |
-| **zenit / nadir** | bod přímo nad / pod stanovištěm; v&nbsp;nadiru bývá stativ, který se retušuje |
-| **cubemap** | jiný způsob uložení: šest čtvercových stěn krychle (rychlejší pro velká panoramata) |
 
 ### Jak panorama pořídit
 
@@ -37,22 +31,21 @@ Navážeme na minulé cvičení a&nbsp;vytvoříme **virtuální prohlídku** Fr
 |---|---|---|
 | **360° kamera** (Insta360, Ricoh Theta…) | jeden snímek, kamera ho sama spojí | nejrychlejší, kvalita podle kamery |
 | **mobil** | režim *Panorama* / *Photo Sphere*, nebo aplikace | chyby při spojení, hlavně u&nbsp;blízkých objektů |
-| **fotoaparát + panoramatická hlava** | série snímků kolem *bodu bez paralaxy*, spojení v&nbsp;PTGui nebo Hugin | nejvyšší kvalita, nejvíc práce |
+| **fotoaparát + panoramatická hlava** | série snímků kolem *bodu bez paralaxy* | nejvyšší kvalita, nejvíc práce |
 | **dron** | režim *Sphere* | pohled z&nbsp;výšky, nadir je zakrytý dronem |
-| **render** (nástroj [Panorama z 3D modelu](#panorama-z-vlastniho-3d-modelu), Blender, SketchUp + V-Ray…) | kamera typu panoramatická / equirectangular | návrhy, rekonstrukce historického stavu |
+| **render** (nástroj [Panorama z&nbsp;3D modelu](#panorama-z-vlastniho-3d-modelu), Blender, SketchUp + V-Ray…) | panoramatická kamera (*equirectangular*) | návrhy, rekonstrukce historického stavu |
 
 !!! tip "&nbsp;<span>Velikost panoramatu pro web</span>"
-    Grafické karty mobilů většinou zvládnou textury do **8192 px**, starší jen do 4096 px. Pro web proto stačí panorama **4096 × 2048 px** ve formátu JPEG (asi 1–3 MB). Větší panoramata se dělí na dlaždice (*tiles*), které knihovna načítá podle přiblížení.
+    Grafické karty mobilů většinou zvládnou textury do **8192&nbsp;px**, starší jen do 4096&nbsp;px. Pro web proto stačí panorama **4096&nbsp;×&nbsp;2048&nbsp;px** ve formátu JPEG (asi 1–3&nbsp;MB). Větší panoramata se dělí na dlaždice (*tiles*), které knihovna načítá podle přiblížení.
 
 ### Knihovny pro panoramata
 
 | Knihovna | Vlastnosti |
 |---|---|
-| [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/) | moderní (Three.js), pluginy pro značky, virtuální prohlídky, mapu, kompas, galerii, dlaždice, video |
-| [Pannellum](https://pannellum.org/) | jednoduchý a&nbsp;malý, prohlídky a&nbsp;hotspoty konfigurované v&nbsp;JSON |
-| [Marzipano](https://www.marzipano.net/) | od Googlu, velká dlaždicová panoramata, nástroj *Marzipano Tool* pro přípravu prohlídky |
+| [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/) | nadstavba Three.js, pluginy pro značky, virtuální prohlídky, mapu, kompas, galerii, dlaždice, video |
+| [Pannellum](https://pannellum.org/) | jednoduchý, prohlídky a&nbsp;hotspoty konfigurované v&nbsp;JSON |
 | [A-Frame](https://aframe.io/) | panorama jako `<a-sky>`, vhodné pro VR brýle |
-| Three.js | panorama jako textura uvnitř koule – vše si naprogramujeme sami |
+
 
 ## Struktura projektu
 
@@ -500,7 +493,7 @@ Vzhled ikony nastavíme v `style.css`:
 ```
 
 !!! tip "&nbsp;<span>Jak zjistit polohu značky</span>"
-    - **Z&nbsp;obrázku:** `yaw = (x / šířka − 0,5) · 360°`, `pitch = (0,5 − y / výška) · 180°`, kde *x*, *y* je pixel v&nbsp;panoramatu (např. v&nbsp;malování). Kostel na pixelu x = 2080, y = 940 → yaw ≈ 3°, pitch ≈ 7°.
+    - **Z&nbsp;obrázku:** `yaw = (x / šířka − 0,5) · 360°`, `pitch = (0,5 − y / výška) · 180°`, kde *x*, *y* je pixel v&nbsp;panoramatu (např. v&nbsp;Malování). Kostel na pixelu x = 2080, y = 940 → yaw ≈ 3°, pitch ≈ 7°.
     - **Kliknutím:** do skriptu dočasně přidáme `viewer.addEventListener("click", ({ data }) => console.log(data.yaw, data.pitch));` – po kliknutí do panoramatu se v&nbsp;konzoli vypíše poloha v&nbsp;radiánech.
 
 <figure markdown>
@@ -508,7 +501,7 @@ Vzhled ikony nastavíme v `style.css`:
     <figcaption>Značky na kostele a&nbsp;věži, po kliknutí se otevře panel s&nbsp;textem a&nbsp;obrázkem</figcaption>
 </figure>
 
-??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 3) Značky s informacemi</span>"
+??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 3) Značky s&nbsp;informacemi</span>"
 
     === "index.html"
 
@@ -979,7 +972,7 @@ const viewer = new Viewer({
 
 **MapPlugin** zobrazí v&nbsp;rohu mapu s&nbsp;aktuálním stanovištěm a&nbsp;výsečí směru pohledu, **CompassPlugin** kompas se světovými stranami a&nbsp;směry k&nbsp;dalším stanovištím. Oba pluginy opět doplníme do CSS a&nbsp;import mapy.
 
-Mapou je obrázek `assets/mapa.jpg` (výřez 320 × 320 m, 0,5 m/px, sever nahoře). Při použití s&nbsp;VirtualTourPlugin se cesta k&nbsp;mapě nezadává v&nbsp;MapPlugin, ale ve vlastnosti `map: { imageUrl: ... }` pluginu VirtualTourPlugin. Polohu stanoviště na mapě zadáme v&nbsp;**pixelech** od levého horního rohu do vlastnosti `map` stanoviště:
+Mapou je obrázek `assets/mapa.jpg` (výřez 320&nbsp;×&nbsp;320&nbsp;m, 0,5&nbsp;m/px, sever nahoře). Při použití s&nbsp;pluginem VirtualTourPlugin se cesta k&nbsp;mapě nezadává v&nbsp;pluginu MapPlugin, ale ve vlastnosti `map: { imageUrl: ... }` pluginu VirtualTourPlugin. Polohu stanoviště na mapě zadáme v&nbsp;**pixelech** od levého horního rohu do vlastnosti `map` stanoviště:
 
 ```
 x = (E − Emin) / velikost_pixelu = (0 + 160) / 0,5 = 320
@@ -1109,7 +1102,7 @@ const viewer = new Viewer({
     <figcaption>Mapa se stanovišti a&nbsp;výsečí pohledu, kompas vpravo nahoře</figcaption>
 </figure>
 
-??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 5) Mapa a kompas</span>"
+??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 5) Mapa a&nbsp;kompas</span>"
 
     === "index.html"
 
@@ -1327,7 +1320,7 @@ Na závěr přidáme:
 
 - **GalleryPlugin** – lišta s&nbsp;náhledy všech stanovišť (náhled `thumbnail` u&nbsp;každého stanoviště),
 - **popis stanoviště** – vlastnost `description`, zobrazí se tlačítkem *Popis* v&nbsp;liště,
-- **AutorotatePlugin** – po 5 s&nbsp;nečinnosti se panorama začne pomalu otáčet (plugin nemá vlastní CSS),
+- **AutorotatePlugin** – po 5&nbsp;s nečinnosti se panorama začne pomalu otáčet (plugin nemá vlastní CSS),
 - plynulý **přechod** mezi stanovišti (`transitionOptions`).
 
 ``` js
@@ -1472,7 +1465,7 @@ const viewer = new Viewer({
     <figcaption>Hotová prohlídka s&nbsp;galerií stanovišť</figcaption>
 </figure>
 
-??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 6) Galerie, popisy a automatické otáčení</span>"
+??? note "&nbsp;<span style="color:#448aff">Stav kódu po dokončení kroku 6) Galerie, popisy a&nbsp;automatické otáčení</span>"
 
     === "index.html"
 
@@ -1706,15 +1699,11 @@ const viewer = new Viewer({
         ```
 
 
-## Publikace
-
-Prohlídku publikujeme stejně jako minulý týden na **GitHub Pages** (nový repozitář, *Upload files*, **Settings → Pages**). Panoramata v&nbsp;podkladech mají jen několik stovek kB (fotografie z&nbsp;360° kamery bývají 2–5 MB), celý projekt se tak vejde do limitů GitHubu.
-
 ## Panorama z&nbsp;vlastního 3D modelu
 
-Panoramata nemusíme fotit. Pokud máme 3D model území (terén, budovy, stromy – např. scénu z&nbsp;cvičení 10), můžeme je vyrenderovat přímo v&nbsp;prohlížeči nástrojem **Panorama z&nbsp;3D modelu**. Nástroj je napsaný v&nbsp;Three.js, nic se neinstaluje a&nbsp;běží v&nbsp;prohlížeči.
+Pokud máme 3D model území (terén, budovy, stromy – např. scénu z&nbsp;cvičení 10), můžeme z&nbsp;něj panoramata vyrenderovat přímo v&nbsp;prohlížeči nástrojem **Panorama z&nbsp;3D modelu**. Nástroj je napsaný v&nbsp;Three.js, nic se neinstaluje a&nbsp;běží v&nbsp;prohlížeči.
 
-[Otevřít nástroj](../assets/cviceni12/panorama/index.html){ .md-button .md-button--primary target="_blank" } [nástroj ke stažení](../assets/cviceni12/panorama_nastroj.zip){ .md-button }
+[Otevřít nástroj](../assets/cviceni12/panorama/index.html){ .md-button .md-button--primary target="_blank" }
 
 <figure markdown>
 ![](../assets/cviceni12/nastroj.png){ width="800" }
@@ -1723,31 +1712,13 @@ Panoramata nemusíme fotit. Pokud máme 3D model území (terén, budovy, stromy
 
 **Postup:**
 
-1. **Export modelu do GLB.** V&nbsp;QGIS2threejs: *File → Save Scene As → glTF (.gltf,.glb)* a&nbsp;zvolíme formát `.glb` (jeden soubor). Převýšení (*Z&nbsp;exaggeration*) necháme 1. Jde to i&nbsp;ze SketchUpu nebo Blenderu.
+1. **Export modelu do GLB.** V&nbsp;pluginu Qgis2threejs: *File → Save Scene As → glTF (.gltf,.glb)* a&nbsp;zvolíme formát `.glb` (jeden soubor). Převýšení (*Z&nbsp;exaggeration*) necháme 1. Jde to i&nbsp;ze SketchUpu nebo Blenderu.
 2. **Načtení modelu.** Tlačítkem *Načíst model* nebo přetažením souboru do okna. Pro vyzkoušení je připravená *Ukázková scéna Frymburk*.
 3. **Kontrola severu.** Kompas vpravo nahoře ukazuje, kde je podle nástroje sever. Pokud nesouhlasí se známým objektem v&nbsp;modelu, změníme volbu *Sever modelu*. Výchozí je osa −Z, jak ji používá formát glTF.
 4. **Stanoviště.** Kliknutím do modelu přidáme stanoviště. Název se použije jako název souboru, proto bez mezer a&nbsp;diakritiky. Tlačítkem *Pohled* se ze stanoviště rozhlédneme a&nbsp;zkontrolujeme, co bude v&nbsp;panoramatu vidět.
-5. **Render.** *Render* u&nbsp;stanoviště (nebo *Vyrenderovat všechna stanoviště*) stáhne panorama `nazev.jpg` a&nbsp;náhled `nazev_nahled.jpg`. Střed panoramatu míří na sever, výška oka je 1,7 m nad terénem.
+5. **Render.** *Render* u&nbsp;stanoviště (nebo *Vyrenderovat všechna stanoviště*) stáhne panorama `nazev.jpg` a&nbsp;náhled `nazev_nahled.jpg`. Střed panoramatu míří na sever, výška oka je 1,7&nbsp;m nad terénem.
 6. **Mapa a&nbsp;kód.** *Stáhnout mapu* uloží pohled shora `mapa.jpg`. V&nbsp;textovém poli je pak hotové pole `stanoviste` pro VirtualTourPlugin: azimuty šipek mezi všemi stanovišti a&nbsp;polohy na mapě v&nbsp;pixelech. Stačí ho zkopírovat do `script.js` z&nbsp;kroku 6, doplnit názvy a&nbsp;popisy a&nbsp;smazat odkazy, které nechceme.
 
 !!! note "&nbsp;<span>Jak nástroj funguje</span>"
     Na stanoviště postaví `THREE.CubeCamera`, která vyfotí scénu do šesti směrů (krychlová mapa, *cube map*). Krátký shader pak pro každý pixel výsledného obrázku spočítá směr `yaw`/`pitch` a&nbsp;přečte barvu z&nbsp;krychlové mapy – tím vznikne ekvidistantní válcová projekce. Kód je v&nbsp;souboru `script.js` s&nbsp;komentáři, render panoramatu najdete ve funkci `renderPanorama`.
 
-## Samostatná práce
-
-Vytvořte prohlídku z&nbsp;**vlastních panoramat** (alespoň tři stanoviště), např. z&nbsp;mobilu v&nbsp;režimu *Panorama / Photo Sphere*, vyrenderovaných nástrojem *Panorama z&nbsp;3D modelu* z&nbsp;vlastní scény nebo z&nbsp;Blenderu:
-
-- panoramata zmenšená na 4096 × 2048 px,
-- propojení stanovišť šipkami ve správném směru,
-- alespoň tři značky s&nbsp;textem nebo obrázkem,
-- mapa s&nbsp;polohou stanovišť,
-- publikace na GitHub Pages.
-
-!!! tip "&nbsp;<span>Panorama z Blenderu</span>"
-    Kamera → *Object Data Properties* → *Type* **Panoramic**, *Panorama Type* **Equirectangular** (vykresluje jen **Cycles**). Rozlišení nastavíme 4096 × 2048 px, kameru umístíme do výšky očí (asi 1,7 m nad terén) s&nbsp;natočením *Rotation X* = 90°, *Z* = 0° – střed panoramatu pak míří na sever (osa Y).
-
-???+ note "&nbsp;<span style="color:#448aff">Užitečné odkazy</span>"
-    - Photo Sphere Viewer – dokumentace a&nbsp;příklady: <https://photo-sphere-viewer.js.org/>
-    - Pannellum: <https://pannellum.org/>
-    - Marzipano: <https://www.marzipano.net/>
-    - Hugin (spojování snímků do panoramatu, zdarma): <https://hugin.sourceforge.io/>
