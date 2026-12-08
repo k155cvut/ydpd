@@ -1233,8 +1233,7 @@ Na závěr přidáme:
 
 - **GalleryPlugin** – lišta s&nbsp;náhledy všech stanovišť (náhled `thumbnail` u&nbsp;každého stanoviště),
 - **popis stanoviště** – vlastnost `description`, zobrazí se tlačítkem *Popis* v&nbsp;liště,
-- **AutorotatePlugin** – po 5&nbsp;s nečinnosti se panorama začne pomalu otáčet (plugin nemá vlastní CSS),
-- plynulý **přechod** mezi stanovišti (`transitionOptions`).
+- **AutorotatePlugin** – po 5&nbsp;s nečinnosti se panorama začne pomalu otáčet (plugin nemá vlastní CSS).
 
 V&nbsp;`index.html` připojíme styl GalleryPluginu a&nbsp;oba pluginy doplníme do import mapy (za řádek s&nbsp;`compass-plugin` doplníme čárku):
 
@@ -1296,13 +1295,6 @@ a&nbsp;do `plugins` přidáme za `CompassPlugin` galerii a&nbsp;automatické ot�
             autostartOnIdle: true,
             autorotateSpeed: "1rpm",
         }],
-```
-
-**4. Přechod mezi stanovišti** – do konfigurace `VirtualTourPlugin` přidáme za `startNodeId`:
-
-``` js
-            // Plynulý přechod mezi stanovišti
-            transitionOptions: { showLoader: true, speed: "20rpm", effect: "fade", rotation: true },
 ```
 
 <figure markdown>
@@ -1536,8 +1528,6 @@ a&nbsp;do `plugins` přidáme za `CompassPlugin` galerii a&nbsp;automatické ot�
                     map: { imageUrl: "assets/mapa.jpg" },
                     nodes: stanoviste,
                     startNodeId: "kostel",
-                    // Plynulý přechod mezi stanovišti
-                    transitionOptions: { showLoader: true, speed: "20rpm", effect: "fade", rotation: true },
                 }],
             ],
         });
