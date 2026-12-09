@@ -1540,6 +1540,9 @@ Pokud máme 3D model území (terén, budovy, stromy – např. scénu z&nbsp;cv
 
 [Otevřít nástroj](../assets/cviceni12/panorama/index.html){ .md-button .md-button--primary target="_blank" }
 
+!!! tip "&nbsp;<span>Upozornění</span>"
+    Nástroj pro tvorbu panoramat je vytvořený AI Claude Sonnet 5.5.
+
 <figure markdown>
 ![](../assets/cviceni12/nastroj.png){ width="800" }
     <figcaption>Nástroj Panorama z&nbsp;3D modelu se třemi stanovišti ve scéně Frymburku</figcaption>
